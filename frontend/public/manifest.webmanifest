@@ -1,0 +1,16 @@
+{
+  "name": "SALTEDHASH Community",
+  "short_name": "SALTEDHASH",
+  "description": "A PWA community for micro-entrepreneurs",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#333333",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}
