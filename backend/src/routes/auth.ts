@@ -6,7 +6,7 @@ import { User } from '../../../shared/types';
 import crypto from 'crypto';
 
 const router = Router();
-const SECRET = 'SUPER_SECRET_SALTEDHASH'; // Default for MVP
+const SECRET = process.env.JWT_SECRET || 'SUPER_SECRET_SALTEDHASH'; // Default for MVP
 
 router.post('/register', async (req, res) => {
   try {

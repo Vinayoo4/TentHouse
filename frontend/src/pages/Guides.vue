@@ -18,12 +18,16 @@ const guides = ref<any[]>([])
 
 async function loadGuides() {
   try {
-    const res = await fetch('/api/guides')
+    const res = await fetch('/api/guides', {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
+    })
     if (res.ok) {
       guides.value = await res.json()
     }
   } catch (e) {
-    console.error('Failed to load guides, might be offline')
+    // Ignore error, might be offline
   }
 }
 

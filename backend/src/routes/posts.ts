@@ -2,17 +2,16 @@ import { Router } from 'express';
 import { readJson, writeJson } from '../storage/db';
 import { Post, Comment } from '../../../shared/types';
 import crypto from 'crypto';
+import { verifyToken } from '../middleware/auth';
 
 const router = Router();
-
-// In a real app we'd verify JWT middleware here
 
 router.get('/', async (req, res) => {
   const posts = await readJson<Post>('content/posts.json');
   res.json(posts);
 });
 
-router.post('/', async (req, res) => {
+router.post('/', verifyToken, async (req, res) => {
   const { authorId, type, content } = req.body;
 
   if (!authorId || !type || !content) {
@@ -40,13 +39,13 @@ router.get('/:id/comments', async (req, res) => {
   res.json(postComments);
 });
 
-router.post('/:id/comments', async (req, res) => {
+router.post('/:id/comments', verifyToken, async (req, res) => {
   const { authorId, content } = req.body;
   const comments = await readJson<Comment>('content/comments.json');
 
   const newComment: Comment = {
     id: crypto.randomUUID(),
-    postId: req.params.id,
+    postId: req.params.id as string,
     authorId,
     content,
     createdAt: new Date().toISOString()

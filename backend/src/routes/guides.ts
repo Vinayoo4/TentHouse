@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { readJson, writeJson } from '../storage/db';
 import { Guide } from '../../../shared/types';
 import crypto from 'crypto';
+import { verifyToken } from '../middleware/auth';
 
 const router = Router();
 
@@ -10,7 +11,7 @@ router.get('/', async (req, res) => {
   res.json(guides);
 });
 
-router.post('/', async (req, res) => {
+router.post('/', verifyToken, async (req, res) => {
   const { title, content } = req.body;
   if (!title || !content) {
     return res.status(400).json({ error: 'Title and content required' });
