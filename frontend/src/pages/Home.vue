@@ -35,18 +35,25 @@ const hasDrafts = ref(false)
 
 async function loadPosts() {
   try {
-    const res = await fetch('/api/posts')
+    const res = await fetch('/api/posts', {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
+    })
     if (res.ok) {
       posts.value = await res.json()
     }
   } catch (e) {
-    console.error('Failed to load posts, might be offline')
+    // Ignore error, might be offline
   }
 }
 
 async function submitPost() {
+  const userStr = localStorage.getItem('user');
+  const user = userStr ? JSON.parse(userStr) : {};
+
   const payload = {
-    authorId: 'test-user-id', // Stub for MVP
+    authorId: user.id || 'unknown',
     type: newPostType.value,
     content: newPostContent.value
   }
@@ -54,7 +61,10 @@ async function submitPost() {
   try {
     const res = await fetch('/api/posts', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      },
       body: JSON.stringify(payload)
     })
 
@@ -76,10 +86,39 @@ async function submitPost() {
   }
 }
 
-onMounted(() => {
-  loadPosts()
+onMounted(async () => {
+  await loadPosts()
   const drafts = JSON.parse(localStorage.getItem('postDrafts') || '[]')
-  hasDrafts.value = drafts.length > 0
+
+  if (navigator.onLine && drafts.length > 0) {
+    // Try syncing drafts
+    const remainingDrafts = [];
+    for (const draft of drafts) {
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify(draft)
+        })
+        if (!res.ok) {
+          remainingDrafts.push(draft);
+        } else {
+          const created = await res.json()
+          posts.value.unshift(created)
+        }
+      } catch (e) {
+        remainingDrafts.push(draft);
+      }
+    }
+
+    localStorage.setItem('postDrafts', JSON.stringify(remainingDrafts));
+    hasDrafts.value = remainingDrafts.length > 0;
+  } else {
+    hasDrafts.value = drafts.length > 0
+  }
 })
 </script>
 
